@@ -2,6 +2,7 @@ import { catchAsyncError } from "../middlewares/catchAsyncError.js";
 import uploadFile from "../services/storage.service.js";
 import { PDFParse } from "pdf-parse";
 import cvModel from "../models/Cv.model.js";
+import ErrorHandler from "../middlewares/error.middleware.js"
 
 export const uploadCV = catchAsyncError(async (req, res, next) => {
   if (!req.file) {

@@ -5,8 +5,7 @@ const evaluateReevaluation = async (
   extractedText,
   jobDescription,
   clarificationCount,
-  allAnswers,
-  previousEligibility
+  allAnswers
 ) => {
 
   if (result.questions?.length > 0 && clarificationCount < 2) {
@@ -22,16 +21,16 @@ const evaluateReevaluation = async (
     allAnswers
   );
 
-  if (previousEligibility === "not_eligible") {
+  if (result.eligibility.status === "not_eligible") {
     return {
-      success: true,
+      status: result.eligibility.status,
       cvStatus: "completed",
       tailoredCv_Result,
     }
   }
 
   return {
-    status: previousEligibility,
+    status: result.eligibility.status,
     cvStatus: "completed",
     additionalInformationRequired: [],
     tailoredCv_Result,

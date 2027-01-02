@@ -52,8 +52,7 @@ export const moreInfo = catchAsyncError(async (req, res, next) => {
     extractedText,
     jobDescription,
     clarificationCount,
-    allAnswers,
-    analysisDocument.analysisResult.eligibility.status,
+    allAnswers
   );
 
   analysisDocument.analysisResult = {

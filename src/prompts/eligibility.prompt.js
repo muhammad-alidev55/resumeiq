@@ -44,6 +44,12 @@ Preferred requirements never affect eligibility or require clarification.
 - suggestions: only if not_eligible, otherwise []. Max 6, key mandatory gaps first. Give practical, realistic steps and never suggest fabrication.
 - additionalInformationRequired: only if needs_review, otherwise []. Ask simple, direct questions about mandatory not_evidenced or unclear requirements only, seeking actual knowledge, experience, projects or qualifications. Combine related ones, avoid duplicates and name the requirements each question covers.
 
+6. REQUIREMENT IDs:
+- Assign a unique ID to every requirement.
+- Use sequential IDs: R1, R2, R3, R4, etc.
+- Keep each ID consistent throughout the analysis.
+- These IDs will be used during reevaluation.
+
 OUTPUT
 Return only valid JSON: no markdown, code fences or commentary. For successful evaluations, include every property and use [] for empty arrays. Keys and enum values in English; descriptive text in the JD's language, concise and specific.
 
@@ -56,8 +62,8 @@ Return only valid JSON: no markdown, code fences or commentary. For successful e
     "summary": ""
   },
   "requirementAnalysis": [
-    {"requirement": "", "type": "mandatory|preferred", "status": "met|not_met|not_evidenced|unclear", "cvEvidence": "", "reason": ""}
-  ],
+  { "id": "R1", "requirement": "", "type": "mandatory|preferred", "status": "met|not_met|not_evidenced|unclear", "cvEvidence": "", "reason": "" }
+  ]
   "strengths": [""],
   "gaps": [{"requirement": "", "importance": "mandatory|preferred", "reason": ""}],
   "suggestions": [{"priority": "high|medium|low", "title": "", "description": "", "action": ""}],
@@ -80,7 +86,7 @@ ${clean(job)}
 </job>
 <cv>
 ${clean(cv)}
-</cv>`
+</cv>`,
 });
 
 const eligibilityPrompt = (cv, job) => {
