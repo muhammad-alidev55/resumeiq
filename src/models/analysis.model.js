@@ -58,6 +58,31 @@ const analysisSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: null,
     },
+
+    pdf: {
+      fileId: {
+        type: String,
+        default: null,
+      },
+      url: {
+        type: String,
+        default: null,
+      },
+      status: {
+        type: String,
+        enum: ["pending", "generating", "completed", "failed"],
+        default: "pending",
+      },
+
+      generationStartedAt: {
+        type: Date,
+        default: null,
+      },
+      generatedAt: {
+        type: Date,
+        default: null,
+      },
+    },
   },
   { timestamps: true },
 );

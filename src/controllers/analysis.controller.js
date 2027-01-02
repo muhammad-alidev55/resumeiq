@@ -6,6 +6,8 @@ import ErrorHandler from "../middlewares/error.middleware.js";
 import { llmCall } from "../services/llm.service.js";
 import evaluateEligibility from "../utils/evaluateEligibility.js";
 import analysisModel from "../models/analysis.model.js";
+import generatePdf from "../services/generatePdf.js";
+import uploadFile from "../services/storage.service.js";
 
 export const analysis = catchAsyncError(async (req, res, next) => {
   const { cvId, jobId } = req.body;
@@ -59,6 +61,36 @@ export const analysis = catchAsyncError(async (req, res, next) => {
     clarificationCount: 0,
     tailoredCV: evaluationResult.tailoredCv_Result || null
   })
+
+// Generate PDF only when tailored CV exists
+if (analysisReport.tailoredCV) {
+  try {
+    // Convert tailoredCv JSON into PDF_Buffer
+    const pdfBuffer = await generatePdf(analysisReport.tailoredCV);
+
+    // Upload PDF_Buffer to ImageKit
+    const uploadResult = await uploadFile(
+      pdfBuffer,
+      `ResumeIQ-${analysisReport._id}.pdf`
+    );
+
+    // 3. Save ImageKit information in MongoDB
+    analysisReport.pdf = {
+      fileId: uploadResult.fileId,
+      url: uploadResult.url,
+      status: "completed",
+      generatedAt: new Date(),
+    };
+
+    await analysisReport.save();
+
+  } catch (error) {
+    console.error("PDF generation/upload failed:", error);
+
+    analysisReport.pdf.status = "failed";
+    await analysisReport.save();
+  }
+}
 
   return res.status(200).json({
     success: true,

@@ -6,6 +6,8 @@ import jobModel from "../models/Job.model.js";
 import { llmCall } from "../services/llm.service.js";
 import evaluateReevaluation from "../utils/evaluateRe_evaluation.js";
 import reevaluationPrompt from "../prompts/reevaluation.prompt.js";
+import generatePdf from "../services/generatePdf.js";
+import uploadFile from "../services/storage.service.js";
 
 export const moreInfo = catchAsyncError(async (req, res, next) => {
   const { cvId, jobId, analysisID, answers } = req.body;
@@ -52,7 +54,7 @@ export const moreInfo = catchAsyncError(async (req, res, next) => {
     extractedText,
     jobDescription,
     clarificationCount,
-    allAnswers
+    allAnswers,
   );
 
   analysisDocument.analysisResult = {
@@ -70,6 +72,31 @@ export const moreInfo = catchAsyncError(async (req, res, next) => {
   }
   analysisDocument.additionalInformationAnswers = allAnswers;
   await analysisDocument.save();
+
+  if (evaluationResult.tailoredCv_Result) {
+    try {
+      const pdfBuffer = await generatePdf(analysisDocument.tailoredCV);
+
+      const uploadResult = await uploadFile(
+        pdfBuffer,
+        `ResumeIQ-${analysisDocument._id}.pdf`,
+      );
+
+      analysisDocument.pdf = {
+        fileId: uploadResult.fileId,
+        url: uploadResult.url,
+        status: "completed",
+        generatedAt: new Date(),
+      };
+
+      await analysisDocument.save();
+    } catch (error) {
+      console.error("PDF generation/upload failed:", error);
+
+      analysisDocument.pdf.status = "failed";
+      await analysisDocument.save();
+    }
+  }
 
   return res.status(200).json({
     success: true,

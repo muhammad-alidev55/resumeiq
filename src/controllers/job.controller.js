@@ -29,8 +29,6 @@ export const uploadJobPost = catchAsyncError(async (req, res, next) => {
 
   const finalJobInfo = await llmCall(prompt)
 
-  console.log("Final job information is given below: \n\n", finalJobInfo)
-
   const uploadJobDescription = await jobModel.create({
     postUrl: url,
     jobDescription: finalJobInfo,
